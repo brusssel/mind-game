@@ -13,3 +13,7 @@
 !/fonts/**
 !/audio/
 !/audio/**
+!/studio/
+!/studio/**
+!/.github/
+!/.github/**

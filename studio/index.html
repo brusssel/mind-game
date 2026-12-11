@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0a2b">
+<meta name="robots" content="noindex">
+<title>MIND GAME studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  @font-face { font-family: "Charis SIL"; font-weight: 700; font-display: swap;
+    src: url("../fonts/charis-700-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 400; font-display: swap;
+    src: url("../fonts/inter-400-latin.woff2") format("woff2"); }
+  :root {
+    --void: #08040f; --ground: #160a24; --panel: #1f0f33; --line: #3b2358;
+    --ink: #f1e9ff; --dim: #a993c7; --green: #8dff5a; --warn: #ffb35c; --bad: #ff6b8a;
+    --r: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--void); color: var(--ink);
+    font: 16px/1.4 Inter, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); min-height: 100vh; }
+  h1, h2, .title { font-family: "Charis SIL", Georgia, serif; letter-spacing: .02em; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--ground);
+    border-bottom: 1px solid var(--line); padding: calc(10px + env(safe-area-inset-top)) 16px 0; }
+  header .top { display: flex; align-items: center; gap: 8px; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; text-transform: uppercase; }
+  header h1 small { font: 12px Inter, sans-serif; color: var(--dim); text-transform: none; letter-spacing: 0; }
+  .tabs { display: flex; gap: 4px; margin-top: 10px; }
+  .tabs button { flex: 1; background: none; border: 0; color: var(--dim); padding: 10px 0 12px;
+    font: inherit; border-bottom: 3px solid transparent; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--green); }
+  main { padding: 16px; max-width: 720px; margin: 0 auto; }
+  button, .btn { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--r); padding: 10px 14px; min-height: 44px; cursor: pointer; }
+  button.primary { background: var(--green); color: #0b0414; border-color: var(--green); font-weight: 600; }
+  button.danger { color: var(--bad); border-color: #5a2138; }
+  button.ghost { background: none; border-color: transparent; }
+  button:disabled { opacity: .45; }
+  .icon { min-width: 44px; padding: 0 10px; }
+  .card { display: block; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--r); padding: 12px 14px; margin: 0 0 10px; }
+  .card .title { font-size: 18px; display: block; }
+  .card .meta { color: var(--dim); font-size: 14px; display: block; margin-top: 2px; }
+  .card.changed { border-color: var(--warn); }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 99px;
+    border: 1px solid var(--warn); color: var(--warn); margin-left: 6px; vertical-align: 2px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  .row > .icon, .row > .fixed { flex: 0 0 auto; }
+  label { display: block; margin: 14px 0 4px; color: var(--dim); font-size: 14px; }
+  input, textarea, select { width: 100%; font: inherit; color: var(--ink); background: var(--ground);
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 44px; }
+  textarea { min-height: 180px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--green); outline-offset: -1px; }
+  .hint { color: var(--dim); font-size: 13px; margin: 4px 0 0; }
+  .err { color: var(--bad); font-size: 14px; margin: 6px 0 0; }
+  .lineup-item { border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px 10px; margin: 10px 0; background: var(--ground); }
+  .lineup-item label { margin-top: 8px; }
+  .pic { display: flex; gap: 12px; align-items: center; margin-top: 4px; }
+  .pic img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: var(--ground); }
+  .pic .none { width: 96px; height: 96px; border-radius: 8px; border: 1px dashed var(--line);
+    display: grid; place-items: center; color: var(--dim); font-size: 12px; text-align: center; }
+  .pic .actions { display: flex; flex-direction: column; gap: 8px; }
+  .editor-head { display: flex; align-items: center; gap: 8px; margin: -4px 0 8px; }
+  .editor-head h2 { margin: 0; font-size: 22px; flex: 1; overflow-wrap: anywhere; }
+  .add { width: 100%; border-style: dashed; margin-bottom: 16px; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--ground);
+    border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .bar .inner { max-width: 720px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  .bar .status { flex: 1; font-size: 14px; color: var(--dim); }
+  .bar .status b { color: var(--ink); font-weight: 600; }
+  .notice { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; margin: 0 0 14px; }
+  .notice.warn { border-color: var(--warn); }
+  .notice.bad { border-color: var(--bad); }
+  .notice.ok { border-color: var(--green); }
+  .notice p { margin: 0 0 8px; } .notice p:last-child { margin: 0; }
+  ol.steps { padding-left: 20px; } ol.steps li { margin: 6px 0; }
+  a { color: var(--green); }
+  dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 14px;
+    width: min(92vw, 520px); padding: 18px; }
+  dialog p { white-space: pre-line; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog ul { padding-left: 18px; margin: 8px 0 14px; }
+  .progress li { list-style: none; margin: 6px 0; }
+  .progress li::before { content: "○ "; color: var(--dim); }
+  .progress li.done::before { content: "✓ "; color: var(--green); }
+  .progress li.now::before { content: "… "; color: var(--warn); }
+  .progress li.fail::before { content: "✕ "; color: var(--bad); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>「MIND GAME」 <small>studio</small></h1>
+    <button class="ghost icon" id="reload" aria-label="Recharger depuis le site" title="Recharger">↻</button>
+    <button class="ghost icon" id="settings" aria-label="Réglages" title="Réglages">⚙︎</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="concerts" aria-selected="true">Concerts</button>
+    <button role="tab" data-tab="artists" aria-selected="false">Artistes</button>
+  </nav>
+</header>
+
+<main id="main"></main>
+
+<div class="bar hidden" id="bar">
+  <div class="inner">
+    <div class="status" id="barStatus"></div>
+    <button class="ghost" id="discard">Annuler</button>
+    <button class="primary" id="publish">Publier</button>
+  </div>
+</div>
+
+<dialog id="dlg"></dialog>
+
+<script>
+'use strict';
+/* LE STUDIO DU TÉLÉPHONE.
+
+   Il lit et écrit les mêmes fichiers que l'app du Mac — data/concerts.json,
+   data/artists.json, et les images — directement dans le dépôt du site, par
+   l'API de GitHub. Publier fait UN commit « Studio : … » ; l'action « Studio »
+   du dépôt reconstruit alors la page avec le gabarit du Mac, et GitHub Pages
+   la met en ligne. L'app du Mac récupère ces changements à sa prochaine
+   publication : elle fond ce qui est venu d'ailleurs avant de pousser.
+
+   Rien ne part tant qu'on n'a pas appuyé sur « Publier » : les modifications
+   en cours sont gardées dans le téléphone, même si l'app est fermée. */
+
+const OWNER = 'brusssel', REPO = 'mind-game', BRANCH = 'main';
+const SITE = 'https://brusssel.github.io/mind-game/';
+const API = 'https://api.github.com';
+const TOKEN_KEY = 'mgstudio.token';
+const DRAFT_KEY = 'mgstudio.draft.v1';
+const FILES = { concerts: 'data/concerts.json', artists: 'data/artists.json', theme: 'data/theme.json' };
+
+const $ = (s, el = document) => el.querySelector(s);
+const main = $('#main');
+
+/* Ce que le site contient (base), et ce qu'on en a fait (state). */
+let base = null;      // { sha, tree, text: {concerts, artists, theme} }
+let state = null;     // { concerts: [...], artists: [...], images: {path: base64}, baseSha }
+let tab = 'concerts';
+let view = null;      // null = liste ; { kind, index }
+
+/* ---- stockage local ------------------------------------------------------ */
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+function token() { return store.get(TOKEN_KEY) || ''; }
+function saveDraft() {
+  if (!state) return;
+  if (!dirty()) { store.del(DRAFT_KEY); return; }
+  if (!store.set(DRAFT_KEY, JSON.stringify(state))) {
+    toast('Le téléphone n\'a plus de place pour garder le brouillon (photos trop lourdes ?). Publie bientôt.');
+  }
+}
+
+/* ---- GitHub -------------------------------------------------------------- */
+async function gh(path, opts = {}) {
+  const res = await fetch(API + path, {
+    method: opts.method || 'GET',
+    headers: Object.assign({
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Authorization': 'Bearer ' + token(),
+    }, opts.body ? { 'Content-Type': 'application/json' } : {}, opts.headers || {}),
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    cache: 'no-store',
+  });
+  if (opts.raw) {
+    if (!res.ok) throw httpError(res, await res.text());
+    return res.text();
+  }
+  const text = await res.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
+  if (!res.ok) throw httpError(res, data && data.message || text);
+  return data;
+}
+function httpError(res, message) {
+  const e = new Error(message || ('HTTP ' + res.status));
+  e.status = res.status;
+  return e;
+}
+const repoPath = (p) => `/repos/${OWNER}/${REPO}${p}`;
+async function headSha() {
+  const ref = await gh(repoPath(`/git/ref/heads/${BRANCH}`));
+  return ref.object.sha;
+}
+async function readFile(path, sha) {
+  return gh(repoPath(`/contents/${path}?ref=${sha}`), {
+    raw: true, headers: { Accept: 'application/vnd.github.raw' },
+  });
+}
+async function loadBase() {
+  const sha = await headSha();
+  const commit = await gh(repoPath(`/git/commits/${sha}`));
+  const [concerts, artists, theme] = await Promise.all(
+    [FILES.concerts, FILES.artists, FILES.theme].map((p) => readFile(p, sha)));
+  return { sha, tree: commit.tree.sha, text: { concerts, artists, theme } };
+}
+
+/* ---- données ------------------------------------------------------------- */
+function freshState(b) {
+  const concerts = (JSON.parse(b.text.concerts).concerts || []).map((c) => Object.assign({}, c, { _from: c.date }));
+  const artists = (JSON.parse(b.text.artists).artists || []).map((a) => Object.assign({}, a));
+  return { baseSha: b.sha, concerts, artists, images: {} };
+}
+/* Les mêmes règles que l'app du Mac (admin/server.js : sanitize, sanitizeArtists),
+   pour que les deux écrivent exactement les mêmes fichiers. */
+function cleanConcerts(list) {
+  const out = list.map((c) => {
+    const src = c.projects || [];
+    const rows = src.map((p, i) => ({
+      project: String(p || '').trim(),
+      url: String((c.projectUrls || [])[i] || '').trim(),
+      profileName: String((c.profileNames || [])[i] || '').trim(),
+    })).filter((r) => r.project);
+    return {
+      projects: rows.map((r) => r.project),
+      projectUrls: rows.map((r) => r.url),
+      profileNames: rows.map((r) => r.profileName),
+      location: String(c.location || '').trim(),
+      venueName: String(c.venueName || '').trim(),
+      locationUrl: String(c.locationUrl || '').trim(),
+      date: String(c.date || '').trim(),
+      time: String(c.time || '').trim(),
+      fee: String(c.fee || '').trim(),
+      tag: String(c.tag || '').trim(),
+      url: String(c.url || '').trim(),
+      image: String(c.image || '').trim(),
+    };
+  }).filter((c) => c.projects.length || c.date || c.location);
+  const key = (v) => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const names = new Map();
+  for (const c of out) if (key(c.location) && c.venueName) names.set(key(c.location), c.venueName);
+  for (const c of out) if (!c.venueName && names.has(key(c.location))) c.venueName = names.get(key(c.location));
+  return out;
+}
+function cleanArtists(list) {
+  return list.map((a) => {
+    const artist = {
+      name: String(a.name || '').trim(),
+      bio: String(a.bio || '').trim(),
+      image: String(a.image || '').trim(),
+      embed: normaliseEmbed(a.embed),
+      aka: (Array.isArray(a.aka) ? a.aka : String(a.aka || '').split(','))
+        .map((v) => String(v || '').trim()).filter(Boolean),
+      links: (Array.isArray(a.links) ? a.links : [])
+        .map((l) => ({ label: String(l && l.label || '').trim(), url: String(l && l.url || '').trim() }))
+        .filter((l) => l.url),
+    };
+    const s = Number(a.nameScale);
+    if (Number.isFinite(s) && s > 0) artist.nameScale = Math.max(0.2, Math.min(6, s));
+    return artist;
+  }).filter((a) => a.name);
+}
+function validDate(v) {
+  const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+}
+const json = (v) => JSON.stringify(v, null, 2) + '\n';
+function problems() {
+  const errs = [];
+  const seen = new Map();
+  state.concerts.forEach((c, i) => {
+    const label = c.date || ('concert n° ' + (i + 1));
+    if (!validDate(c.date)) errs.push({ kind: 'concert', index: i, msg: `${label} : la date doit être choisie.` });
+    else if (seen.has(c.date)) errs.push({ kind: 'concert', index: i, msg: `Deux concerts le ${fmtDate(c.date)}.` });
+    seen.set(c.date, i);
+    if (c.time && !/^\d{1,2}[:h]\d{2}$/.test(c.time)) errs.push({ kind: 'concert', index: i, msg: `${label} : l'heure s'écrit 19:30.` });
+  });
+  const names = new Set();
+  state.artists.forEach((a, i) => {
+    const n = String(a.name || '').trim();
+    if (!n) errs.push({ kind: 'artist', index: i, msg: `Un artiste n'a pas de nom.` });
+    else if (names.has(n.toLowerCase())) errs.push({ kind: 'artist', index: i, msg: `Deux fiches s'appellent « ${n} ».` });
+    names.add(n.toLowerCase());
+  });
+  return errs;
+}
+/* Ce qui partirait, fichier par fichier, comparé au site. */
+function outgoing() {
+  const files = {};
+  const concerts = json({ concerts: cleanConcerts(state.concerts) });
+  if (concerts !== base.text.concerts) files[FILES.concerts] = concerts;
+  const artists = json({ artists: cleanArtists(state.artists) });
+  if (artists !== base.text.artists) files[FILES.artists] = artists;
+  /* Une date déplacée emporte la mise en page qui lui était attachée. */
+  const moves = state.concerts.filter((c) => c._from && validDate(c.date) && c._from !== c.date)
+    .map((c) => ({ from: c._from, to: c.date }));
+  if (moves.length) {
+    const theme = JSON.parse(base.text.theme);
+    const orig = theme.dates && typeof theme.dates === 'object' ? theme.dates : {};
+    const dates = Object.assign({}, orig);
+    for (const m of moves) delete dates[m.from];
+    for (const m of moves) {
+      if (!(m.from in orig)) continue;
+      if (m.to in dates) throw new Error(`Le ${fmtDate(m.to)} a déjà une mise en page sur le Mac.`);
+      dates[m.to] = orig[m.from];
+    }
+    theme.dates = dates;
+    const t = json(theme);
+    if (t !== base.text.theme) files[FILES.theme] = t;
+  }
+  const used = new Set(cleanConcerts(state.concerts).map((c) => c.image)
+    .concat(cleanArtists(state.artists).map((a) => a.image)));
+  const images = {};
+  for (const p in state.images) if (used.has(p)) images[p] = state.images[p];
+  return { files, images };
+}
+function dirty() {
+  if (!state || !base) return false;
+  try {
+    const o = outgoing();
+    return Object.keys(o.files).length + Object.keys(o.images).length > 0;
+  } catch (e) { return true; }
+}
+function summary() {
+  const parts = [];
+  const before = JSON.parse(base.text.concerts).concerts || [];
+  const after = cleanConcerts(state.concerts);
+  const bd = new Map(before.map((c) => [c.date, JSON.stringify(c)]));
+  const ad = new Map(after.map((c) => [c.date, JSON.stringify(c)]));
+  const moved = new Set(state.concerts.filter((c) => c._from && c._from !== c.date).map((c) => c._from));
+  for (const [d, s] of ad) {
+    if (!bd.has(d)) parts.push((state.concerts.find((c) => c.date === d && c._from) ? 'concert déplacé au ' : 'nouveau concert le ') + fmtDate(d));
+    else if (bd.get(d) !== s) parts.push('concert du ' + fmtDate(d));
+  }
+  for (const d of bd.keys()) if (!ad.has(d) && !moved.has(d)) parts.push('concert du ' + fmtDate(d) + ' supprimé');
+  const ba = JSON.parse(base.text.artists).artists || [];
+  const aa = cleanArtists(state.artists);
+  const bn = new Map(ba.map((a) => [a.name, JSON.stringify(a)]));
+  const an = new Map(aa.map((a) => [a.name, JSON.stringify(a)]));
+  for (const [n, s] of an) {
+    if (!bn.has(n)) parts.push('fiche ' + n + ' (nouvelle)');
+    else if (bn.get(n) !== s) parts.push('fiche ' + n);
+  }
+  for (const n of bn.keys()) if (!an.has(n)) parts.push('fiche ' + n + ' supprimée');
+  return parts;
+}
+
+/* ---- dates --------------------------------------------------------------- */
+const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+function fmtDate(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : (iso || 'sans date');
+}
+
+/* ---- images -------------------------------------------------------------- */
+function slug(s) {
+  return String(s || 'image').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'image';
+}
+async function pickImage(stem) {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  const file = await new Promise((resolve) => {
+    input.onchange = () => resolve(input.files && input.files[0]);
+    input.click();
+  });
+  if (!file) return null;
+  const img = await new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error('Cette image ne s\'ouvre pas.'));
+    el.src = url;
+  });
+  /* Réduite et passée en JPEG avant de partir : une photo de téléphone pèse
+     plusieurs mégaoctets, et la page n'en affiche jamais plus de 1600 pixels. */
+  const MAX = 1600;
+  const k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+  URL.revokeObjectURL(img.src);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  const day = new Date().toISOString().slice(0, 10);
+  let path = `images/${slug(stem)}-${day}.jpg`;
+  for (let n = 2; state.images[path] || usedImagePath(path); n++) path = `images/${slug(stem)}-${day}-${n}.jpg`;
+  state.images[path] = dataUrl.split(',')[1];
+  return path;
+}
+function usedImagePath(p) {
+  return state.concerts.some((c) => c.image === p) || state.artists.some((a) => a.image === p);
+}
+function imageSrc(p) {
+  if (!p) return '';
+  if (state.images[p]) return 'data:image/jpeg;base64,' + state.images[p];
+  if (/^(https?:|data:)/.test(p)) return p;
+  return '../' + p;
+}
+
+/* ---- rendu --------------------------------------------------------------- */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function render() {
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  if (!token()) return renderSetup();
+  if (!state) { main.innerHTML = '<p class="hint">Chargement…</p>'; return; }
+  if (view && view.kind === 'concert') renderConcert(view.index);
+  else if (view && view.kind === 'artist') renderArtist(view.index);
+  else if (tab === 'artists') renderArtists();
+  else renderConcerts();
+  renderBar();
+}
+function renderBar() {
+  const bar = $('#bar');
+  const d = dirty();
+  bar.classList.toggle('hidden', !d);
+  if (!d) return;
+  let n = 0;
+  try { n = summary().length; } catch (e) {}
+  $('#barStatus').innerHTML = `<b>${n || 'Des'} modification${n > 1 ? 's' : ''}</b><br>pas encore en ligne`;
+}
+function originalConcert(c) {
+  const list = JSON.parse(base.text.concerts).concerts || [];
+  return list.find((o) => o.date === c._from);
+}
+function renderConcerts() {
+  const order = state.concerts.map((c, i) => i)
+    .sort((a, b) => String(state.concerts[b].date || '9').localeCompare(String(state.concerts[a].date || '9')));
+  const today = new Date().toISOString().slice(0, 10);
+  main.innerHTML = `<button class="add" id="newConcert">＋ Nouveau concert</button>` + order.map((i) => {
+    const c = state.concerts[i];
+    const orig = originalConcert(c);
+    const changed = !orig || JSON.stringify(cleanConcerts([c])[0]) !== JSON.stringify(cleanConcerts([orig])[0]);
+    const past = c.date && c.date < today;
+    return `<button class="card${changed ? ' changed' : ''}" data-i="${i}">
+      <span class="title">${esc(fmtDate(c.date))}${c.tag ? ' — ' + esc(c.tag) : ''}${changed ? '<span class="badge">modifié</span>' : ''}</span>
+      <span class="meta">${esc((c.projects || []).filter(Boolean).join(' + ') || 'programme vide')}</span>
+      <span class="meta">${esc([c.time, c.venueName || c.location, c.fee].filter(Boolean).join(' · '))}${past ? ' · passé' : ''}</span>
+    </button>`;
+  }).join('');
+  $('#newConcert').onclick = () => {
+    const prev = state.concerts.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0] || {};
+    state.concerts.unshift({ projects: [''], projectUrls: [''], profileNames: [''], location: prev.location || '',
+      venueName: prev.venueName || '', locationUrl: prev.locationUrl || '', date: '', time: prev.time || '',
+      fee: prev.fee || '', tag: '', url: '', image: '' });
+    open('concert', 0);
+  };
+  main.querySelectorAll('.card').forEach((b) => b.onclick = () => open('concert', +b.dataset.i));
+}
+function originalArtist(a) {
+  const list = JSON.parse(base.text.artists).artists || [];
+  return list.find((o) => o.name === a._name || o.name === a.name);
+}
+function renderArtists() {
+  const order = state.artists.map((a, i) => i)
+    .sort((a, b) => String(state.artists[a].name).localeCompare(String(state.artists[b].name), 'fr', { sensitivity: 'base' }));
+  main.innerHTML = `<button class="add" id="newArtist">＋ Nouvelle fiche d'artiste</button>` + order.map((i) => {
+    const a = state.artists[i];
+    const orig = originalArtist(a);
+    const changed = !orig || JSON.stringify(cleanArtists([a])[0]) !== JSON.stringify(cleanArtists([orig])[0]);
+    return `<button class="card${changed ? ' changed' : ''}" data-i="${i}">
+      <span class="title">${esc(a.name || 'Sans nom')}${changed ? '<span class="badge">modifié</span>' : ''}</span>
+      <span class="meta">${a.embed ? '♪ morceau · ' : ''}${(a.links || []).length} lien${(a.links || []).length > 1 ? 's' : ''}${a.image ? ' · photo' : ''}</span>
+    </button>`;
+  }).join('');
+  $('#newArtist').onclick = () => {
+    state.artists.push({ name: '', bio: '', image: '', embed: '', aka: [], links: [] });
+    open('artist', state.artists.length - 1);
+  };
+  main.querySelectorAll('.card').forEach((b) => b.onclick = () => open('artist', +b.dataset.i));
+}
+function open(kind, index) {
+  view = { kind, index };
+  history.pushState({ view }, '');
+  render();
+  window.scrollTo(0, 0);
+}
+function close() {
+  if (history.state && history.state.view) history.back();
+  else { view = null; render(); }
+}
+window.addEventListener('popstate', (e) => {
+  view = (e.state && e.state.view) || null;
+  render();
+});
+
+/* Un champ lié : il écrit dans l'objet à chaque frappe et garde le brouillon. */
+function bind(root, obj) {
+  root.querySelectorAll('[data-f]').forEach((el) => {
+    const f = el.dataset.f;
+    el.value = obj[f] == null ? '' : obj[f];
+    el.addEventListener('input', () => {
+      obj[f] = el.type === 'number' ? (el.value === '' ? '' : Number(el.value)) : el.value;
+      saveDraft(); renderBar();
+    });
+  });
+}
+function picField(path, stem, set) {
+  const wrap = document.createElement('div');
+  wrap.className = 'pic';
+  const draw = () => {
+    const src = imageSrc(path);
+    wrap.innerHTML = (src ? `<img alt="" src="${esc(src)}">` : `<div class="none">pas d'image</div>`) +
+      `<div class="actions"><button type="button" data-act="pick">${path ? 'Changer' : 'Choisir une photo'}</button>` +
+      (path ? `<button type="button" class="ghost" data-act="clear">Retirer</button>` : '') + `</div>`;
+    const img = wrap.querySelector('img');
+    if (img) img.onerror = () => { img.replaceWith(Object.assign(document.createElement('div'), { className: 'none', textContent: path })); };
+    wrap.querySelector('[data-act="pick"]').onclick = async () => {
+      try {
+        const p = await pickImage(stem());
+        if (p) { path = p; set(p); saveDraft(); draw(); renderBar(); }
+      } catch (e) { toast(e.message); }
+    };
+    const clear = wrap.querySelector('[data-act="clear"]');
+    if (clear) clear.onclick = () => { path = ''; set(''); saveDraft(); draw(); renderBar(); };
+  };
+  draw();
+  return wrap;
+}
+
+function renderConcert(i) {
+  const c = state.concerts[i];
+  if (!c) { view = null; return render(); }
+  ['projects', 'projectUrls', 'profileNames'].forEach((k) => { if (!Array.isArray(c[k])) c[k] = []; });
+  const artistNames = state.artists.map((a) => a.name).filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+  main.innerHTML = `
+    <div class="editor-head"><button class="icon" id="back" aria-label="Retour">←</button>
+      <h2>${esc(c.date ? fmtDate(c.date) : 'Nouveau concert')}</h2></div>
+    <div class="row">
+      <div><label for="f-date">Date</label><input id="f-date" type="date" data-f="date"></div>
+      <div><label for="f-time">Heure</label><input id="f-time" type="time" data-f="time"></div>
+    </div>
+    <label for="f-tag">Numéro</label><input id="f-tag" data-f="tag" placeholder="MIND GAME 005">
+    <label for="f-fee">Prix</label><input id="f-fee" data-f="fee" placeholder="8-10€">
+    <h3>Programme</h3>
+    <p class="hint">Dans l'ordre de l'affiche. « Fiche » choisit la page d'artiste qui s'ouvre quand on touche le nom.</p>
+    <div id="lineup"></div>
+    <button type="button" id="addAct">＋ Ajouter un nom</button>
+    <h3>Lieu</h3>
+    <label for="f-venue">Nom du lieu</label><input id="f-venue" data-f="venueName" placeholder="La Campine">
+    <label for="f-loc">Adresse</label><input id="f-loc" data-f="location" placeholder="15 rue de la Campine, Molenbeek">
+    <label for="f-locurl">Lien de l'adresse (carte)</label><input id="f-locurl" type="url" data-f="locationUrl" placeholder="https://maps.app.goo.gl/…">
+    <h3>Image de l'affiche</h3>
+    <div id="pic"></div>
+    <label for="f-url">Lien du concert (facultatif)</label><input id="f-url" type="url" data-f="url" placeholder="https://…">
+    <p style="margin-top:28px"><button type="button" class="danger" id="del">Supprimer ce concert</button></p>
+    <datalist id="artistNames">${artistNames.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`;
+  bind(main, c);
+  $('#f-date').addEventListener('change', () => { $('.editor-head h2').textContent = c.date ? fmtDate(c.date) : 'Nouveau concert'; });
+  $('#back').onclick = close;
+  $('#pic').appendChild(picField(c.image, () => (c.projects[0] || 'concert') + '-' + (c.date || ''), (p) => { c.image = p; }));
+  const drawLineup = () => {
+    const box = $('#lineup');
+    box.innerHTML = c.projects.map((p, k) => `
+      <div class="lineup-item" data-k="${k}">
+        <div class="row"><input aria-label="Nom sur l'affiche" data-k="${k}" data-a="projects" placeholder="Nom sur l'affiche">
+          <button type="button" class="icon fixed" data-up="${k}" aria-label="Monter" ${k ? '' : 'disabled'}>↑</button>
+          <button type="button" class="icon fixed" data-down="${k}" aria-label="Descendre" ${k < c.projects.length - 1 ? '' : 'disabled'}>↓</button>
+          <button type="button" class="icon fixed danger" data-rm="${k}" aria-label="Retirer">✕</button></div>
+        <label>Lien</label><input type="url" data-k="${k}" data-a="projectUrls" placeholder="https://…">
+        <label>Fiche</label><input list="artistNames" data-k="${k}" data-a="profileNames" placeholder="trouvée d'après le nom">
+      </div>`).join('');
+    box.querySelectorAll('input[data-a]').forEach((el) => {
+      const arr = c[el.dataset.a], k = +el.dataset.k;
+      el.value = arr[k] || '';
+      el.addEventListener('input', () => { c[el.dataset.a][k] = el.value; saveDraft(); renderBar(); });
+    });
+    const swap = (a, b) => ['projects', 'projectUrls', 'profileNames'].forEach((key) => {
+      const arr = c[key]; while (arr.length < c.projects.length) arr.push('');
+      [arr[a], arr[b]] = [arr[b], arr[a]];
+    });
+    box.querySelectorAll('[data-up]').forEach((b) => b.onclick = () => { const k = +b.dataset.up; swap(k, k - 1); saveDraft(); drawLineup(); renderBar(); });
+    box.querySelectorAll('[data-down]').forEach((b) => b.onclick = () => { const k = +b.dataset.down; swap(k, k + 1); saveDraft(); drawLineup(); renderBar(); });
+    box.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => {
+      const k = +b.dataset.rm;
+      ['projects', 'projectUrls', 'profileNames'].forEach((key) => c[key].splice(k, 1));
+      saveDraft(); drawLineup(); renderBar();
+    });
+  };
+  drawLineup();
+  $('#addAct').onclick = () => {
+    c.projects.push(''); c.projectUrls.push(''); c.profileNames.push('');
+    drawLineup();
+    const inputs = $('#lineup').querySelectorAll('input[data-a="projects"]');
+    inputs[inputs.length - 1].focus();
+  };
+  $('#del').onclick = async () => {
+    if (!await confirmBox(`Supprimer le concert du ${fmtDate(c.date)} ? Il ne disparaîtra du site qu'une fois publié.`, 'Supprimer')) return;
+    state.concerts.splice(i, 1); saveDraft(); close();
+  };
+}
+
+/* Bandcamp donne un code « Intégrer » : on en garde l'adresse du lecteur. */
+function normaliseEmbed(v) {
+  v = String(v || '').trim();
+  const src = v.match(/src=["']([^"']+)["']/i);
+  if (src) v = src[1];
+  const bc = v.match(/bandcamp\.com\/EmbeddedPlayer\/.*?\b((?:album|track)=\d+)/i);
+  if (bc) return bc[1].toLowerCase();
+  return v;
+}
+function embedHint(v) {
+  v = String(v || '').trim();
+  if (!v) return 'Aucun morceau : la fiche n\'aura pas de lecteur.';
+  if (/^(album|track)=\d+$/i.test(v)) return '✓ Lecteur Bandcamp.';
+  if (/soundcloud\.com\//i.test(v)) return '✓ Lecteur SoundCloud.';
+  if (/bandcamp\.com\/(track|album)\//i.test(v)) return '⚠ Une adresse de page Bandcamp ne suffit pas : sur Bandcamp, touche « Partager / Intégrer », copie le code du lecteur et colle-le ici.';
+  return '⚠ Pas reconnu. Colle le code « Intégrer » de Bandcamp, ou une adresse SoundCloud.';
+}
+function renderArtist(i) {
+  const a = state.artists[i];
+  if (!a) { view = null; return render(); }
+  if (a._name === undefined) a._name = a.name;
+  if (!Array.isArray(a.links)) a.links = [];
+  const ak = { aka: (a.aka || []).join(', ') };
+  main.innerHTML = `
+    <div class="editor-head"><button class="icon" id="back" aria-label="Retour">←</button>
+      <h2>${esc(a.name || 'Nouvelle fiche')}</h2></div>
+    <label for="f-name">Nom (titre de la fiche)</label><input id="f-name" data-f="name">
+    <label for="f-aka">Aussi écrit sur l'affiche comme</label><input id="f-aka" placeholder="séparés par des virgules">
+    <p class="hint">Les parenthèses sont ignorées : « UBLO (RELEASE PARTY) » trouve déjà la fiche « UBLO ».</p>
+    <label for="f-bio">Texte</label><textarea id="f-bio" data-f="bio"></textarea>
+    <h3>Photo</h3><div id="pic"></div>
+    <label for="f-embed">Morceau (lecteur)</label><textarea id="f-embed" data-f="embed" style="min-height:80px"
+      placeholder="code « Intégrer » de Bandcamp, ou adresse SoundCloud"></textarea>
+    <p class="hint" id="embedHint"></p>
+    <h3>Liens</h3>
+    <div id="links"></div>
+    <button type="button" id="addLink">＋ Ajouter un lien</button>
+    <label for="f-scale">Taille du nom sur la fiche (facultatif)</label><input id="f-scale" type="number" step="0.1" min="0.2" max="6" data-f="nameScale" placeholder="automatique">
+    <p style="margin-top:28px"><button type="button" class="danger" id="del">Supprimer cette fiche</button></p>`;
+  bind(main, a);
+  const aka = $('#f-aka');
+  aka.value = ak.aka;
+  aka.addEventListener('input', () => { a.aka = aka.value.split(',').map((s) => s.trim()).filter(Boolean); saveDraft(); renderBar(); });
+  const emb = $('#f-embed');
+  const hint = () => { $('#embedHint').textContent = embedHint(a.embed); };
+  emb.addEventListener('change', () => { a.embed = normaliseEmbed(emb.value); emb.value = a.embed; hint(); saveDraft(); renderBar(); });
+  emb.addEventListener('input', hint);
+  hint();
+  $('#f-name').addEventListener('input', () => { $('.editor-head h2').textContent = a.name || 'Nouvelle fiche'; });
+  $('#back').onclick = close;
+  $('#pic').appendChild(picField(a.image, () => a.name || 'artiste', (p) => { a.image = p; }));
+  const drawLinks = () => {
+    const box = $('#links');
+    box.innerHTML = a.links.map((l, k) => `
+      <div class="lineup-item">
+        <div class="row"><input data-k="${k}" data-l="label" placeholder="BANDCAMP">
+          <button type="button" class="icon fixed danger" data-rm="${k}" aria-label="Retirer">✕</button></div>
+        <input style="margin-top:8px" type="url" data-k="${k}" data-l="url" placeholder="https://…">
+      </div>`).join('');
+    box.querySelectorAll('input[data-l]').forEach((el) => {
+      const l = a.links[+el.dataset.k];
+      el.value = l[el.dataset.l] || '';
+      el.addEventListener('input', () => { l[el.dataset.l] = el.value; saveDraft(); renderBar(); });
+    });
+    box.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => { a.links.splice(+b.dataset.rm, 1); saveDraft(); drawLinks(); renderBar(); });
+  };
+  drawLinks();
+  $('#addLink').onclick = () => { a.links.push({ label: '', url: '' }); drawLinks(); };
+  $('#del').onclick = async () => {
+    if (!await confirmBox(`Supprimer la fiche « ${a.name || 'sans nom'} » ?`, 'Supprimer')) return;
+    state.artists.splice(i, 1); saveDraft(); close();
+  };
+}
+
+/* ---- réglages : le jeton GitHub ------------------------------------------ */
+function renderSetup(message) {
+  $('#bar').classList.add('hidden');
+  main.innerHTML = `
+    <h2>Relier le studio au site</h2>
+    ${message ? `<div class="notice bad"><p>${esc(message)}</p></div>` : ''}
+    <p>Le studio écrit directement dans le dépôt GitHub du site (<b>${OWNER}/${REPO}</b>). Il lui faut une clé d'accès, à créer une seule fois :</p>
+    <ol class="steps">
+      <li>Sur GitHub, connecté avec le compte <b>${OWNER}</b>, ouvre
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Nouveau jeton (fine-grained)</a>.</li>
+      <li>Nom : « studio téléphone ». Expiration : celle que tu veux (un an, par exemple).</li>
+      <li><b>Repository access</b> : <i>Only select repositories</i> → <b>${REPO}</b>.</li>
+      <li><b>Permissions</b> → Repository : <b>Contents : Read and write</b>, et <b>Actions : Read-only</b> (pour suivre la mise en ligne).</li>
+      <li>Génère, copie le jeton, colle-le ici.</li>
+    </ol>
+    <label for="tok">Jeton GitHub</label>
+    <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…">
+    <p class="hint">Il reste dans ce téléphone seulement. Si tu le perds ou changes de téléphone, révoque-le sur GitHub et crée-en un autre.</p>
+    <p><button class="primary" id="saveTok">Relier</button>
+    ${token() ? '<button class="ghost" id="cancelTok">Annuler</button>' : ''}</p>
+    ${token() ? '<p style="margin-top:30px"><button class="danger" id="forget">Oublier le jeton de ce téléphone</button></p>' : ''}`;
+  $('#saveTok').onclick = async () => {
+    const t = $('#tok').value.trim();
+    if (!t) return;
+    const old = token();
+    store.set(TOKEN_KEY, t);
+    try {
+      const r = await gh(repoPath(''));
+      if (!r.permissions || !r.permissions.push) throw new Error('Ce jeton peut lire le site, mais pas y écrire : donne-lui « Contents : Read and write ».');
+      view = null;
+      await boot();
+    } catch (e) {
+      if (old) store.set(TOKEN_KEY, old); else store.del(TOKEN_KEY);
+      renderSetup(e.status === 401 ? 'GitHub refuse ce jeton (mal copié, ou expiré).' :
+        e.status === 404 ? 'Ce jeton n\'a pas accès au dépôt ' + REPO + '.' : e.message);
+    }
+  };
+  const cancel = $('#cancelTok');
+  if (cancel) cancel.onclick = () => { view = null; render(); };
+  const forget = $('#forget');
+  if (forget) forget.onclick = async () => {
+    if (!await confirmBox('Oublier le jeton ? Les modifications non publiées restent gardées.', 'Oublier')) return;
+    store.del(TOKEN_KEY); render();
+  };
+}
+
+/* ---- dialogues ----------------------------------------------------------- */
+const dlg = $('#dlg');
+function confirmBox(text, ok = 'OK') {
+  return new Promise((resolve) => {
+    dlg.innerHTML = `<p>${esc(text)}</p><div class="row"><button class="ghost" data-r="0">Annuler</button><button class="primary" data-r="1">${esc(ok)}</button></div>`;
+    dlg.querySelectorAll('button').forEach((b) => b.onclick = () => { dlg.close(); resolve(b.dataset.r === '1'); });
+    dlg.oncancel = () => resolve(false);
+    dlg.showModal();
+  });
+}
+function toast(text) {
+  dlg.innerHTML = `<p>${esc(text)}</p><div class="row"><button class="primary">OK</button></div>`;
+  dlg.querySelector('button').onclick = () => dlg.close();
+  if (!dlg.open) dlg.showModal();
+}
+
+/* ---- publier ------------------------------------------------------------- */
+async function publish() {
+  const errs = problems();
+  if (errs.length) {
+    toast('À corriger avant de publier :\n' + errs.map((e) => '• ' + e.msg).join('\n'));
+    const first = errs[0];
+    open(first.kind, first.index);
+    return;
+  }
+  let out;
+  try { out = outgoing(); } catch (e) { return toast(e.message); }
+  const parts = summary();
+  const ok = await confirmBox(`Mettre en ligne : ${parts.join(', ') || 'les modifications'} ?`, 'Publier');
+  if (!ok) return;
+
+  const steps = ['Envoi au dépôt du site', 'Construction de la page', 'Mise en ligne'];
+  const progress = (at, failed, extra) => {
+    dlg.innerHTML = `<h2 style="margin-top:0">Publication</h2><ul class="progress">${steps.map((s, k) =>
+      `<li class="${k < at ? 'done' : k === at ? (failed ? 'fail' : 'now') : ''}">${esc(s)}</li>`).join('')}</ul>` +
+      (extra || '') + (failed || at >= steps.length ? '<div class="row"><button class="primary" id="dlgOk">OK</button></div>' : '');
+    const b = $('#dlgOk', dlg); if (b) b.onclick = () => dlg.close();
+    if (!dlg.open) dlg.showModal();
+  };
+  progress(0);
+  let commitSha;
+  try {
+    commitSha = await pushCommit(out, 'Studio : ' + (parts.join(', ') || 'modifications').slice(0, 180));
+  } catch (e) {
+    return progress(0, true, `<div class="notice bad"><p>${esc(e.message)}</p><p>Rien n'a été publié ; tes modifications sont gardées.</p></div>`);
+  }
+  /* C'est dans le dépôt : le brouillon n'a plus à être gardé. */
+  store.del(DRAFT_KEY);
+  progress(1);
+  const run = await waitForRun(commitSha);
+  if (run && run.conclusion === 'success') {
+    progress(2, false, '<p class="hint">GitHub Pages met la page à jour, en général en moins de deux minutes.</p>');
+    await new Promise((r) => setTimeout(r, 1500));
+    progress(3, false, `<div class="notice ok"><p>C'est publié. <a href="${SITE}" target="_blank" rel="noopener">Ouvrir le site</a> (recharge-le s'il montre encore l'ancienne version).</p>
+      <p class="hint">L'app du Mac récupérera ces changements à sa prochaine publication.</p></div>`);
+  } else if (run && run.conclusion) {
+    progress(1, true, `<div class="notice bad"><p>Les données sont dans le dépôt, mais la page n'a pas été reconstruite.</p>
+      <p>Le plus souvent : le dessin a changé sur le Mac sans être publié. Publie une fois depuis l'app du Mac, elle reprendra aussi ces changements.</p>
+      <p><a href="${esc(run.html_url)}" target="_blank" rel="noopener">Voir le détail sur GitHub</a></p></div>`);
+  } else {
+    progress(1, false, `<div class="notice warn"><p>Envoyé. Je ne peux pas suivre la construction${run === null ? ' (le jeton n\'a pas « Actions : Read-only »)' : ''} : le site sera à jour d'ici deux ou trois minutes.</p>
+      <p><a href="https://github.com/${OWNER}/${REPO}/actions" target="_blank" rel="noopener">Suivre sur GitHub</a></p></div>
+      <div class="row"><button class="primary" id="dlgOk2">OK</button></div>`);
+    const b = $('#dlgOk2', dlg); if (b) b.onclick = () => dlg.close();
+  }
+  await refresh(true);
+}
+/* UN SEUL commit, qui ne remplace que les fichiers modifiés. Si le site a bougé
+   depuis le chargement (une publication du Mac), on repart de sa nouvelle tête
+   — sauf si ces mêmes fichiers ont changé là-bas : on s'arrête alors plutôt
+   que d'écraser le travail du Mac. */
+async function pushCommit(out, message) {
+  let parent = await headSha();
+  let tree = base.tree;
+  if (parent !== base.sha) {
+    for (const path of Object.keys(out.files)) {
+      const remote = await readFile(path, parent);
+      const key = Object.keys(FILES).find((k) => FILES[k] === path);
+      if (remote !== base.text[key]) {
+        throw new Error('Le site a été modifié ailleurs (sans doute depuis le Mac) pendant que tu éditais. Recharge le studio (↻) : tes modifications seront reprises par-dessus, à vérifier avant de publier.');
+      }
+    }
+    tree = (await gh(repoPath(`/git/commits/${parent}`))).tree.sha;
+  }
+  const entries = [];
+  for (const [path, content] of Object.entries(out.files)) {
+    entries.push({ path, mode: '100644', type: 'blob', content });
+  }
+  for (const [path, b64] of Object.entries(out.images)) {
+    const blob = await gh(repoPath('/git/blobs'), { method: 'POST', body: { content: b64, encoding: 'base64' } });
+    entries.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+  }
+  const newTree = await gh(repoPath('/git/trees'), { method: 'POST', body: { base_tree: tree, tree: entries } });
+  const commit = await gh(repoPath('/git/commits'), { method: 'POST', body: { message, tree: newTree.sha, parents: [parent] } });
+  try {
+    await gh(repoPath(`/git/refs/heads/${BRANCH}`), { method: 'PATCH', body: { sha: commit.sha, force: false } });
+  } catch (e) {
+    if (e.status === 422) throw new Error('Le site a bougé à l\'instant même. Réessaie « Publier ».');
+    throw e;
+  }
+  return commit.sha;
+}
+/* null : impossible de suivre (droits) ; {} : pas de nouvelles à temps. */
+async function waitForRun(sha) {
+  const deadline = Date.now() + 4 * 60 * 1000;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 5000));
+    let runs;
+    try {
+      runs = await gh(repoPath(`/actions/runs?head_sha=${sha}&event=push&per_page=5`));
+    } catch (e) {
+      if (e.status === 403 || e.status === 404) return null;
+      continue;
+    }
+    const run = (runs.workflow_runs || []).find((r) => r.name === 'Studio');
+    if (run && run.status === 'completed') return run;
+  }
+  return {};
+}
+
+/* ---- démarrage ----------------------------------------------------------- */
+async function refresh(afterPublish) {
+  try {
+    base = await loadBase();
+  } catch (e) {
+    if (e.status === 401) { store.del(TOKEN_KEY); return renderSetup('Le jeton n\'est plus valable (expiré ou révoqué). Crée-en un nouveau.'); }
+    main.innerHTML = `<div class="notice bad"><p>Impossible de lire le site : ${esc(e.message)}</p><p><button id="retry">Réessayer</button></p></div>`;
+    $('#retry').onclick = () => refresh();
+    return;
+  }
+  const draft = afterPublish ? null : (() => { try { return JSON.parse(store.get(DRAFT_KEY) || 'null'); } catch (e) { return null; } })();
+  state = freshState(base);
+  if (draft && draft.concerts && draft.artists) {
+    /* Un brouillon gardé : on le reprend tel quel, sur le site tel qu'il est
+       maintenant. S'il avait été commencé sur une version plus ancienne, on le
+       dit — ce qui a changé ailleurs entre-temps serait remplacé par lui. */
+    state.concerts = draft.concerts; state.artists = draft.artists; state.images = draft.images || {};
+    if (draft.baseSha !== base.sha) {
+      const old = draft.baseText;
+      const changedElsewhere = !old || old.concerts !== base.text.concerts || old.artists !== base.text.artists;
+      if (changedElsewhere) {
+        setTimeout(() => toast('Le site a changé depuis que tu as commencé ces modifications (sans doute une publication du Mac). Elles sont reprises, mais vérifie-les avant de publier : publier remplacerait ce qui a changé ailleurs dans les mêmes fiches.'), 300);
+      }
+    }
+  }
+  state.baseSha = base.sha;
+  state.baseText = { concerts: base.text.concerts, artists: base.text.artists };
+  saveDraft();
+  render();
+}
+async function boot() {
+  render();
+  if (token()) await refresh();
+}
+
+document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => {
+  tab = b.dataset.tab;
+  if (view) { view = null; history.replaceState(null, ''); }
+  render(); window.scrollTo(0, 0);
+});
+$('#settings').onclick = () => renderSetup();
+$('#reload').onclick = () => refresh();
+$('#publish').onclick = () => publish();
+$('#discard').onclick = async () => {
+  if (!await confirmBox('Abandonner toutes les modifications pas encore publiées ?', 'Abandonner')) return;
+  store.del(DRAFT_KEY); state = freshState(base); view = null; render();
+};
+window.addEventListener('beforeunload', saveDraft);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+boot();
+</script>
+</body>
+</html>

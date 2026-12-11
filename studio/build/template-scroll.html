@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>「MIND GAME」</title>
+<meta name="description" content="「MIND GAME」 is a concert series melted by DOLORES SOUNDSYSTEM in Brussels.">
+<style>
+/* ---------------------------------------------------------------------------
+   The series, read down a column.
+
+   The poster is a composition: a frame, a board, a picture, blocks dragged to
+   where they look right at 1600 by 900. None of that survives a phone, and the
+   phone is where a flyer is actually read. So this is the same series told the
+   other way — one column, top to bottom, nothing positioned absolutely and
+   nothing measured in pixels of a stage.
+
+   What it keeps is the material: the Macintosh cell inside the letters, the two
+   bands, the dither over the ground, the faces and the colours the site is
+   dressed in. They arrive from data/theme.json like everywhere else, so dressing
+   the poster dresses this too.
+   --------------------------------------------------------------------------- */
+
+<!-- PALETTE -->
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--body-font);
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+/* The page's own dither, laid over the ground exactly as the site lays it. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: var(--page-cell);
+  background-size: var(--page-tile) var(--page-tile);
+  opacity: var(--page-cell-opacity);
+  pointer-events: none;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+/* ---- the two bands ------------------------------------------------------
+   The same standing line the site runs above and below itself. It scrolls here
+   rather than travelling: a marquee on a phone is a battery cost and a reading
+   cost, and the line says the same thing standing still. */
+.band {
+  background: var(--band-ground);
+  color: var(--band-ink);
+  font-family: var(--mono-font);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.5rem 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wrap {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 6vw, 3.5rem) clamp(1.1rem, 5vw, 2rem);
+}
+
+/* ---- the wordmark -------------------------------------------------------
+   The letters are a window onto the cell, which is how the site writes them.
+   `background-clip: text` is the whole trick; the fallback colour under it is
+   the ink, so a browser that refuses still shows a title. */
+.wordmark {
+  font-family: var(--display-font);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 15vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  margin: 0;
+  color: var(--cell-ink);
+  background-image: var(--cell);
+  background-size: var(--cell-tile) var(--cell-tile);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* A hairline so the letters keep their edge against a dark ground. */
+  -webkit-text-stroke: 1px var(--cell-edge);
+  overflow-wrap: break-word;
+}
+@supports not (background-clip: text) {
+  .wordmark { -webkit-text-fill-color: var(--cell-ink); }
+}
+
+.standing {
+  font-family: var(--info-font);
+  font-size: clamp(0.95rem, 0.9rem + 0.4vw, 1.2rem);
+  line-height: 1.4;
+  color: var(--ink-dim);
+  margin: 1.25rem 0 0;
+  max-width: 32ch;
+}
+.standing b { color: var(--hot); font-weight: inherit; }
+
+/* ---- a bill -------------------------------------------------------------- */
+.bill { margin: clamp(2.5rem, 9vw, 4.5rem) 0 0; }
+
+.when {
+  font-family: var(--mono-font);
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--date-ink);
+  background: var(--date-ground);
+  display: inline-block;
+  padding: 0.3rem 0.6rem;
+  margin-bottom: 1.25rem;
+}
+.when .sep { opacity: 0.5; padding: 0 0.35em; }
+/* A price does not break away from its number. */
+.when .bit { white-space: nowrap; }
+
+/* Each act: a name you can hit with a thumb, then where to hear them. */
+.act {
+  display: flex;
+  gap: clamp(0.85rem, 3.5vw, 1.4rem);
+  align-items: flex-start;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--rule);
+}
+.act:first-of-type { border-top: 0; }
+/* A name with nothing yet behind it takes the room of a name, not of a name
+   with a biography — a bill still being filled should not look like a hole. */
+.act:has(.said > .name:only-child) { padding-bottom: 0.4rem; }
+
+.face {
+  flex: 0 0 auto;
+  width: clamp(4.5rem, 20vw, 6.5rem);
+  aspect-ratio: 1;
+  background-size: cover;
+  background-position: center;
+  /* The house treatment of a photograph: stripped to grey and pushed, so a
+     snapshot sits with the dithers instead of shouting over them. */
+  filter: grayscale(1) contrast(1.35);
+  border: 1px solid var(--rule);
+}
+
+.said { min-width: 0; flex: 1 1 auto; }
+
+.name {
+  font-family: var(--display-font);
+  font-size: clamp(1.4rem, 1.1rem + 2.4vw, 2.1rem);
+  line-height: 1.1;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+.name a { color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--hot); }
+.name a:hover, .name a:focus-visible { color: var(--hot); }
+
+.links {
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  font-family: var(--mono-font);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.links a {
+  color: var(--link);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  /* A thumb needs somewhere to land. */
+  padding: 0.35rem 0;
+  display: inline-block;
+}
+.links a:hover, .links a:focus-visible { color: var(--link-hot); }
+
+.bio {
+  margin: 0.7rem 0 0;
+  color: var(--ink-dim);
+  font-size: 0.95em;
+  max-width: 54ch;
+}
+
+/* ---- the lane of glyphs, as a rule between bills ------------------------- */
+.lane {
+  margin: clamp(2.5rem, 9vw, 4rem) 0 0;
+  color: var(--rule);
+  font-size: 1.1rem;
+  letter-spacing: 0.9em;
+  text-align: center;
+  user-select: none;
+}
+
+/* ---- where it happens ---------------------------------------------------- */
+.venue {
+  margin: clamp(3rem, 11vw, 5rem) 0 0;
+  padding-top: clamp(1.5rem, 5vw, 2.25rem);
+  border-top: 1px solid var(--rule);
+}
+.venue h2 {
+  font-family: var(--display-font);
+  font-size: clamp(1.3rem, 1.05rem + 1.8vw, 1.9rem);
+  line-height: 1.15;
+  margin: 0;
+}
+.venue h2 a { color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--hot); }
+.venue h2 a:hover, .venue h2 a:focus-visible { color: var(--hot); }
+.venue p { margin: 0.6rem 0 0; color: var(--ink-dim); }
+.venue .mail { margin-top: 1.4rem; font-family: var(--mono-font); font-size: 0.75rem;
+               letter-spacing: 0.1em; text-transform: uppercase; }
+.venue .mail a { color: var(--link); }
+
+/* ---- getting there -------------------------------------------------------
+   The map with the place marked, and under it a field for where you are
+   coming from. The route itself cannot be shown here: openstreetmap.org
+   answers its own directions page with `frame-ancestors 'self'`, so no site
+   but theirs may frame it. The form is a plain GET onto that page and needs
+   no script; only the button that reads your position does, and it stays
+   hidden until the script at the foot of the page reveals it.
+
+   The tiles arrive in somebody else's colours. Inverted and desaturated they
+   come back as a dark map with pale streets — this page's own ground rather
+   than a lit window cut into it. */
+.venue-map { margin: 1.6rem 0 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.venue-map iframe {
+  width: 100%; height: clamp(190px, 42vw, 300px);
+  display: block; border: 1px solid var(--rule); background: var(--ground);
+  filter: invert(1) grayscale(1) contrast(0.92) brightness(0.96);
+}
+.map-ask { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: stretch; }
+.map-ask input {
+  flex: 1 1 12rem; min-width: 0;
+  background: transparent; color: var(--ink);
+  border: 1px solid var(--rule);
+  font-family: var(--body-font); font-size: 0.95rem;
+  padding: 0.5rem 0.6rem;
+}
+.map-ask input::placeholder { color: var(--ink-dim); opacity: 0.7; }
+.map-ask button {
+  flex: 0 0 auto; cursor: pointer; white-space: nowrap;
+  background: transparent; color: var(--link);
+  border: 1px solid var(--rule);
+  font-family: var(--mono-font); font-size: 0.75rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 0.5rem 0.8rem;
+}
+.map-ask button:hover, .map-ask button:focus-visible {
+  color: var(--link-hot); border-color: var(--link-hot);
+}
+/* Its own line: on a phone three controls across is three controls nobody
+   can hit. */
+.map-ask .map-here { flex: 1 0 100%; }
+.map-ask .map-here[hidden] { display: none; }
+
+:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="band">
+  <!-- STANDING -->
+</div>
+
+<div class="wrap">
+  <h1 class="wordmark">MIND GAME</h1>
+  <p class="standing">A concert series melted by <b>DOLORES SOUNDSYSTEM</b> in Brussels.</p>
+
+  <!-- BILLS -->
+
+  <!-- VENUE -->
+</div>
+
+<div class="band">
+  <!-- STANDING -->
+</div>
+<script>
+/* The only script on the page, and the page is whole without it: a button
+   that fills the "coming from" field with where the reader is, then sends the
+   form. Shown only where it can work — the browser must have geolocation and
+   the page must be served securely, and anywhere else the button would ask
+   for a permission that is going to be refused.
+
+   It fills the field rather than only submitting: a fix takes a moment and may
+   be refused, and either way the reader should see what was put in. */
+(function () {
+  var here = document.querySelector('.map-ask .map-here');
+  var form = here && here.closest('form');
+  if (!here || !form || !navigator.geolocation || !window.isSecureContext) return;
+  here.hidden = false;
+  var idle = here.textContent;
+  here.addEventListener('click', function () {
+    var field = form.querySelector('input[name="from"]');
+    here.disabled = true;
+    here.textContent = 'locating…';
+    function done(msg) {
+      here.disabled = false;
+      here.textContent = msg || idle;
+      if (msg) setTimeout(function () { here.textContent = idle; }, 2600);
+    }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      if (field) {
+        field.value = pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6);
+      }
+      done();
+      if (form.requestSubmit) form.requestSubmit(); else form.submit();
+    }, function (err) {
+      done(err && err.code === 1 ? 'not allowed' : 'no fix');
+    }, { enableHighAccuracy: false, timeout: 9000, maximumAge: 120000 });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+# Reconstruit la page quand le studio du téléphone a publié des données.
+# Seuls les commits du studio (message « Studio : … ») déclenchent la
+# reconstruction : l'app du Mac construit et pousse déjà sa propre page.
+name: Studio
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/concerts.json'
+      - 'data/artists.json'
+      - 'data/theme.json'
+      - 'images/**'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: studio
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: startsWith(github.event.head_commit.message, 'Studio :')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Reconstruire la page
+        # Le studio publie toujours en un seul commit : HEAD~1 est la page d'avant.
+        run: node studio/rebuild.js HEAD~1
+
+      - name: Publier la page
+        run: |
+          if git diff --quiet -- index.html; then
+            echo "La page n'a pas changé."
+            exit 0
+          fi
+          git config user.name "MIND GAME studio"
+          git config user.email "studio@users.noreply.github.com"
+          git add index.html
+          git commit -m "Studio : page reconstruite"
+          git push origin HEAD:main
+
+      # Un push fait avec le jeton de l'action ne relance pas toujours Pages.
+      - name: Demander la mise en ligne
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

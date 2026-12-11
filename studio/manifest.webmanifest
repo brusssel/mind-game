@@ -1,0 +1,17 @@
+{
+  "name": "MIND GAME studio",
+  "short_name": "MG studio",
+  "description": "Éditer les concerts et les artistes du site MIND GAME.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08040f",
+  "theme_color": "#1a0a2b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
